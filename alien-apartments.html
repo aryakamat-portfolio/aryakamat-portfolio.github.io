@@ -44,166 +44,118 @@
         <source src="aa-media/aa-trailer.mp4" type="video/mp4">
       </video>
     </div>
-    <p class="media-caption">Team gameplay trailer, captured from the current Android build — breeding, apartment
+    <p class="media-caption">Team gameplay trailer, captured from the current Android build: breeding, apartment
     decorating, and exploration back to back.</p>
 
     <div class="context-grid">
       <div class="context-item"><div class="label">Engine</div><div class="value">Unity (C#)</div></div>
-      <div class="context-item"><div class="label">Team</div><div class="value">Area52 — 10 people</div></div>
+      <div class="context-item"><div class="label">Team</div><div class="value">Area52 (10 people)</div></div>
       <div class="context-item"><div class="label">Duration</div><div class="value">Sept 2026 – Present</div></div>
       <div class="context-item"><div class="label">My Role</div><div class="value">Lead Programmer</div></div>
     </div>
 
     <div class="narrative">
-      <h2>Overview</h2>
+      <h2>Project Overview</h2>
       <div class="narrative-block">
-        <p>Alien Apartments casts the player as a researcher who discovers, breeds, and cares for aliens, housing
-        them in customizable apartments on a space station. It's built as an idle wait-and-return game: breeding
-        combines two aliens into a new species with inherited traits over a real-world timer, happy aliens earn
-        coins passively, and players send aliens on timed expeditions for collectible artifacts. The project mixes
-        a 2D character/UI layer with 3D apartment environments on a hybrid Universal Render Pipeline, built and
-        tested through weekly internal Android builds.</p>
-        <p>As Lead Programmer on a 10-person cross-functional team (producer, art director, artists, a sound
-        designer, a UI/UX designer, and programmers), I own the project's technical foundation and direction: the
-        Technical Design Document, the project's architecture and conventions, and most of the gameplay systems
-        below, built out roughly in the order they appear on this page.</p>
+        <p>Alien Apartments is an idle wait-and-return sim. Players discover, breed, and care for aliens, housing
+        them in customizable apartments aboard a space station. Breeding combines two aliens into a new species
+        with inherited traits over a real-world timer, happy aliens earn coins passively, and players send aliens
+        on timed expeditions for collectible artifacts. It mixes a 2D character/UI layer with 3D apartment
+        environments on a hybrid Universal Render Pipeline, built and tested through weekly internal Android builds.
+        As Lead Programmer on a 10-person cross-functional team, I own the project's technical foundation: the
+        Technical Design Document, the architecture and conventions, and most of the gameplay systems below.</p>
       </div>
 
-      <h2>Architecture &amp; custom editor tooling</h2>
+      <h2>My Contributions</h2>
       <div class="narrative-block">
-        <p>I wrote the project's Technical Design Document at kickoff and have kept it current as systems got
-        built, translating the team's Game Design Document into concrete conventions: PascalCase scripts and
-        functions, a documented folder structure, a lightweight singleton pattern (<code>ClassName.main</code>)
-        for systems that exist once per scene, and a rule that any script left mid-implementation gets a
-        <code>//TODO</code> rather than silently shipping incomplete. Data stays separate from what's on screen
-        everywhere I could manage it &mdash; <code>AlienRoster</code> is the single source of truth for every alien
-        the player owns, and the UI never decides anything itself, only redraws when the roster fires
-        <code>onChanged</code> &mdash; which rules out the UI and the data ever disagreeing about where an alien is.</p>
-        <p>Because a breeding pair can have dozens of possible babies, hand-authoring each one wasn't realistic, so
-        I built a custom Unity editor tool (Combo Sheet Editor) that slices an artist's single combo sprite sheet
-        into individual baby sprites and generates each baby's data file automatically from the recorded sheet
-        layout &mdash; adding new art later needs no code changes. I later extended that into a second tool (Mix
-        Sheet) to bring in two further generations of bred aliens the same way, plus a Personality Setup Tool that
-        builds every alien's personality data from a 36-combination compatibility table in one click, and a Save
-        System menu for testing persistence without waiting out real timers. Aliens also roam their whole room now
-        rather than idling in place, using a simple floor-bounds-and-clearance check against each room's furniture
-        colliders rather than a full navmesh, which was enough for a space this small and is cheap on a phone.</p>
-      </div>
 
-      <h2>Breeding &amp; trait inheritance</h2>
-      <div class="narrative-block">
-        <p>The breeding loop is the core mechanic: the player picks two owned aliens, both parents are marked away
-        for a real-time timer, and the resulting egg is chosen the moment that timer finishes &mdash; the player
-        doesn't see the baby until it hatches. Each alien is defined by 5 independent trait slots (body, antenna,
-        legs, eyes, mouth); for each slot, the baby's trait is a weighted random pick between the two parents,
-        where a rarer trait is less likely to be passed on. A baby's overall chance is the product of its 5
-        individual trait chances, giving up to 32 possible babies per pair &mdash; only the combinations with
-        finished art are counted, each normalized against that total, so the odds rebalance automatically as the
-        artist finishes more art.</p>
-
-        <div class="trait-diagram">
-          <div class="trait-card"><div class="t-name">Body</div>
-            <div class="trait-bar"><span class="a" style="width:70%"></span><span class="b" style="width:30%"></span></div>
-            <div class="t-note">Parent A (common) vs Parent B (rare) &mdash; the commoner trait wins more often</div></div>
-          <div class="trait-card"><div class="t-name">Antenna</div>
-            <div class="trait-bar"><span class="a" style="width:50%"></span><span class="b" style="width:50%"></span></div>
-            <div class="t-note">Same rarity on both parents &mdash; a 50/50 contest</div></div>
-          <div class="trait-card"><div class="t-name">Legs</div>
-            <div class="trait-bar"><span class="a" style="width:100%"></span></div>
-            <div class="t-note">Identical trait on both parents &mdash; guaranteed, no contest needed</div></div>
-          <div class="trait-card"><div class="t-name">Eyes</div>
-            <div class="trait-bar"><span class="a" style="width:38%"></span><span class="b" style="width:62%"></span></div>
-            <div class="t-note">Parent A (rare) vs Parent B (common)</div></div>
-          <div class="trait-card"><div class="t-name">Mouth</div>
-            <div class="trait-bar"><span class="a" style="width:80%"></span><span class="b" style="width:20%"></span></div>
-            <div class="t-note">Parent A (common) vs Parent B (ultra-rare)</div></div>
-        </div>
-        <div class="trait-summary">
-          <strong>5 independent contests multiply together</strong> into one baby's overall chance, then every
-          possible baby that has finished art gets re-normalized so the full set still adds up to 100%. A baby
-          doesn't store its own trait rarities directly &mdash; it stores which original alien each trait came
-          from, and looks the rarity up from there, so babies can breed with other babies using the exact same
-          math with no special-casing.
+        <div class="contrib-item">
+          <h3>Architecture &amp; custom editor tooling</h3>
+          <p>I wrote the project's Technical Design Document at kickoff and have kept it current as systems got
+          built: PascalCase conventions, a documented folder structure, a lightweight singleton pattern
+          (<code>ClassName.main</code>) for systems that exist once per scene, and data kept separate from what's on
+          screen everywhere I could manage it (<code>AlienRoster</code> is the single source of truth for every
+          alien, and the UI only redraws when it fires <code>onChanged</code>). Since a breeding pair can have
+          dozens of possible babies, I built a custom Unity editor tool (Combo Sheet Editor) that slices an artist's
+          sprite sheet into individual baby sprites and generates each one's data automatically, later extended into
+          a Mix Sheet tool, a Personality Setup Tool, and a Save System testing menu.</p>
         </div>
 
-        <div class="inline-media">
-          <img src="aa-media/aa-breeding.jpg" alt="The Breeding Room screen, showing two selected parent aliens and a Breed button on a spaceship console.">
-          <p class="media-caption">The Breeding Room screen. Both parents are marked away off-screen for the
-          breeding timer, which scales with the resulting rarity (30/60/90 minutes for Common/Rare/Ultra Rare),
-          then a flat 2-minute hatch timer once the egg is placed in a room.</p>
+        <div class="contrib-item">
+          <h3>Breeding &amp; trait inheritance</h3>
+          <p>The player picks two owned aliens, both are marked away for a timer, and the resulting egg is chosen
+          the moment it finishes. Each alien has 5 independent trait slots (body, antenna, legs, eyes, mouth); for
+          each slot, the baby's trait is a weighted random pick between the two parents, where rarer traits are less
+          likely to pass on. A baby's overall chance is the product of its 5 slot chances, renormalized across every
+          combination with finished art.</p>
+          <div class="trait-diagram">
+            <div class="trait-card"><div class="t-name">Body</div>
+              <div class="trait-bar"><span class="a" style="width:70%"></span><span class="b" style="width:30%"></span></div>
+              <div class="t-note">Parent A (common) vs Parent B (rare)</div></div>
+            <div class="trait-card"><div class="t-name">Antenna</div>
+              <div class="trait-bar"><span class="a" style="width:50%"></span><span class="b" style="width:50%"></span></div>
+              <div class="t-note">Same rarity on both, a 50/50 contest</div></div>
+            <div class="trait-card"><div class="t-name">Legs</div>
+              <div class="trait-bar"><span class="a" style="width:100%"></span></div>
+              <div class="t-note">Identical trait on both, guaranteed</div></div>
+            <div class="trait-card"><div class="t-name">Eyes</div>
+              <div class="trait-bar"><span class="a" style="width:38%"></span><span class="b" style="width:62%"></span></div>
+              <div class="t-note">Parent A (rare) vs Parent B (common)</div></div>
+            <div class="trait-card"><div class="t-name">Mouth</div>
+              <div class="trait-bar"><span class="a" style="width:80%"></span><span class="b" style="width:20%"></span></div>
+              <div class="t-note">Parent A (common) vs Parent B (ultra-rare)</div></div>
+          </div>
+          <div class="trait-summary">
+            <strong>5 independent contests multiply together</strong> into one baby's overall chance. A baby stores
+            which original alien each trait came from rather than its own rarities, so babies can breed with other
+            babies using the exact same math.
+          </div>
+          <div class="inline-media">
+            <img src="aa-media/aa-breeding.jpg" alt="The Breeding Room screen, showing two selected parent aliens and a Breed button on a spaceship console.">
+            <p class="media-caption">The Breeding Room. The timer scales with the resulting rarity (30/60/90 minutes
+            for Common/Rare/Ultra Rare), loaded additively on top of the apartments so it keeps running while the
+            player is elsewhere decorating.</p>
+          </div>
         </div>
 
-        <p>The breeding scene is loaded additively on top of the apartments rather than replacing them, specifically
-        so the breeding and hatch timers keep running while the player is back decorating &mdash; a scene-unload
-        would have killed them. If every room is full when an egg is produced, the hatch timer doesn't start until
-        the player either frees up a spot or sells the egg, which was a deliberate design call to avoid silently
-        losing a bred alien.</p>
-      </div>
-
-      <h2>Personality, mood &amp; the Alien File</h2>
-      <div class="narrative-block">
-        <p>Every owned alien gets an identity beyond its species: a name the player can change, the date it was
-        acquired, and its two parents (or "Original" for a starting alien). Personality is derived automatically
-        from an alien's eyes and mouth traits, looked up against a 36-combination compatibility table from the
-        design doc, so every bred baby gets a personality with no manual setup. Mood is computed on demand from a
-        majority vote among an alien's roommates' personalities &mdash; a strong majority liked gives Happy, a
-        strong majority disliked gives Angry, a tie gives Neutral, and an alien alone in its room gives Sad &mdash;
-        and that mood directly scales the alien's passive coin-drop rate.</p>
-        <div class="inline-media">
-          <img src="aa-media/aa-alienfile.jpg" alt="The Alien File popup for an alien named Bloobus, showing its personality, compatibility, parents, apartment, and emotion status.">
-          <p class="media-caption">The Alien File: a tap-to-inspect popup reading live off the same roster data
-          everywhere else in the game, so a rename or a room move shows up here immediately.</p>
+        <div class="contrib-item">
+          <h3>Personality, mood &amp; the Alien File</h3>
+          <p>Personality is derived automatically from an alien's eyes and mouth traits, looked up against a
+          36-combination compatibility table, so every bred baby gets one with no manual setup. Mood is computed on
+          demand from a majority vote among an alien's roommates' personalities (strong majority liked gives Happy,
+          strong majority disliked gives Angry, a tie gives Neutral, alone gives Sad), and directly scales the
+          alien's passive coin-drop rate. Every field reads live off the shared roster and mood system, so a rename
+          or a room move shows up everywhere at once.</p>
+          <div class="inline-media">
+            <img src="aa-media/aa-alienfile.jpg" alt="The Alien File popup for an alien named Bloobus, showing its personality, compatibility, parents, apartment, and emotion status.">
+            <p class="media-caption">The Alien File: a tap-to-inspect popup reading live off the same roster data as
+            everywhere else in the game.</p>
+          </div>
         </div>
-        <p>Every field on this popup reads live off the shared roster and mood system rather than storing its own
-        copy, so a rename, a room move, or a mood change shows up here, in the room view, and in every other popup
-        at the same time &mdash; the same observer pattern used throughout the project.</p>
-      </div>
 
-      <h2>Care, economy, decorating &amp; exploration</h2>
-      <div class="narrative-block">
-        <p>Around the core loop sit four more systems I built out: aliens slowly get hungry and are fed pellets
-        bought with coins (with a rare "auto-feeder" artifact that keeps a whole room fed); coins drop passively
-        into per-room chests that cap at 5,000 and fund an economy of new rooms, music, aliens, and furniture;
-        players send an alien exploring for one of five collectible artifacts on an exploration timer that scales
-        with the artifact's rarity; and furniture can be tapped to add, move, replace, or remove, with placement
-        validated against each room's measured floor bounds so pieces can't be left clipping into walls or each
-        other.</p>
-        <div class="inline-media">
-          <img src="aa-media/aa-furniture.jpg" alt="Furniture editing mode, showing a move gizmo over a shelf with directional drag and rotate handles.">
-          <p class="media-caption">Furniture move mode: a gizmo that slides a piece along the floor (with rotation
-          in 5&deg; steps) and snaps it back if the drop spot is invalid.</p>
+        <div class="contrib-item">
+          <h3>Care, economy &amp; exploration</h3>
+          <p>Aliens get hungry over time and are fed with coins; coins drop passively into per-room chests that fund
+          new rooms, aliens, and furniture; players send an alien exploring for one of five collectible artifacts on
+          a rarity-scaled timer; and furniture can be tapped to add, move, or replace, validated against each room's
+          measured floor bounds. I designed the offline-progress rules around this loop: chests keep filling and
+          hunger keeps draining (capped at Sad) while the app is closed, eggs hatch on their own timer regardless,
+          but explorers and finished breeding wait for the player to physically return, so the idle loop still has
+          a "coming back to a surprise" feeling. The save system autosaves on a fixed interval and again whenever
+          the app backgrounds or closes.</p>
+          <div class="inline-media">
+            <img src="aa-media/aa-furniture.jpg" alt="Furniture editing mode, showing a move gizmo over a shelf with directional drag and rotate handles.">
+            <p class="media-caption">Furniture move mode: a gizmo that slides a piece along the floor and snaps it
+            back if the drop spot is invalid.</p>
+          </div>
         </div>
-        <div class="inline-media">
-          <img src="aa-media/aa-exploration.jpg" alt="An alien riding inside a spaceship's glass dome after returning from an expedition.">
-          <p class="media-caption">An alien riding home inside the exploration ship. A full-screen invisible
-          blocker catches taps during this sequence so nothing else can be triggered mid-animation.</p>
-        </div>
-        <p>Every piece of furniture was calibrated once for which way its 3D model actually faces, since the art
-        was modeled facing inconsistent directions &mdash; without that step, Replace and Add couldn't reliably
-        line two pieces up facing the same way. Buying things (aliens, artifacts, furniture, rooms) all run through
-        one shared rarity-and-price system, so a new purchasable type doesn't need its own pricing logic.</p>
-      </div>
 
-      <h2>Designing for an idle game: persistence &amp; offline progress</h2>
-      <div class="narrative-block">
-        <p>Alien Apartments is meant to be checked on throughout the day, so what happens while the game is closed
-        matters as much as what happens while it's open. Before writing a line of the save system, I listed every
-        timer in the game and brought concrete questions back to the team rather than guessing: should coin chests
-        keep filling while the game is closed? Should hunger keep draining? When does the 12-hour daily free-coins
-        reset actually start? We settled on chests filling and hunger draining (capped at Sad, so a closed app
-        doesn't punish the player with an angry alien) while closed, eggs hatching on their own timer regardless,
-        but explorers and finished breeding waiting for the player to physically return to that room or the
-        breeding screen &mdash; a deliberate product decision to keep some of the idle loop's "coming back to a
-        surprise" feeling intact rather than resolving everything silently in the background.</p>
-        <p>The save system itself autosaves on a fixed interval and again whenever the app is sent to the
-        background or closed, since phones can kill a backgrounded app without warning and a save tied only to a
-        clean exit would have lost that state.</p>
       </div>
     </div>
 
-    <h2 style="font-size:22px; font-weight:800; margin:0 0 14px;">Implementation approach</h2>
+    <h2 style="font-size:22px; font-weight:800; margin:0 0 14px;">Real code: BreedingOdds.cs</h2>
     <div class="code-block">
-<pre><span class="c1">// BreedingOdds.cs — works out which baby two parents can have, and how likely each one is.</span>
+<pre><span class="c1">// BreedingOdds.cs: works out which baby two parents can have, and how likely each one is.</span>
 <span class="c1">// This is the real script from the project, unedited.</span>
 
 [System.Serializable]
@@ -300,20 +252,17 @@ public static class BreedingOdds {
     }
 }</pre>
     </div>
-    <p class="code-caption">The actual breeding-odds script from the project, shown in full. It's the piece of code
-    the "5 independent trait contests" explanation above is describing.</p>
+    <p class="code-caption">The actual breeding-odds script from the project, shown in full, the piece of code the
+    trait-inheritance explanation above is describing.</p>
 
     <div class="reflection">
-      <h2>What I'm taking from this</h2>
-      <p>Writing the TDD before most systems existed, then actually keeping it updated as the game grew past it,
-      taught me that a design document is only useful if it's a living one &mdash; ours is already a full revision
-      behind the shipped feature set in places, and catching up on that is its own ongoing task. Building the
-      save system taught me that persistence isn't really a storage problem, it's a product-decision problem: the
-      hard part wasn't writing JSON to disk, it was deciding what a player should see when they reopen the app, and
-      bringing those questions to the team instead of guessing. Leading a 10-person cross-functional team also
-      meant conventions and tooling had to work for artists and designers, not just programmers &mdash; which is
-      why so much of what I built (the Combo Sheet and Mix Sheet editors, the Personality Setup Tool) exists to let
-      the art and design side add content without needing me to touch code each time.</p>
+      <h2>Reflection</h2>
+      <p>Writing the TDD before most systems existed, then keeping it updated as the game grew past it, taught me
+      that a design document is only useful if it stays a living one. Building the save system taught me that
+      persistence isn't a storage problem, it's a product-decision problem: the hard part was deciding what a
+      player should see when they reopen the app, not writing JSON to disk. Leading a 10-person cross-functional
+      team also meant conventions and tooling had to work for artists and designers too, which is why so much of
+      what I built exists to let the art and design side add content without needing me to touch code each time.</p>
     </div>
 
     <div class="project-nav-footer">

@@ -85,6 +85,8 @@ section.alt{background:var(--bg-elev); border-top:1px solid var(--border); borde
   display:flex; align-items:center; justify-content:center;
 }
 .project-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+.project-thumb.logo{background:#000;}
+.project-thumb.logo img{width:72%; height:72%; object-fit:contain; margin:auto;}
 .project-thumb .fill-note{
   position:absolute; bottom:10px; left:10px; right:10px;
   font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
@@ -140,6 +142,9 @@ section.alt{background:var(--bg-elev); border-top:1px solid var(--border); borde
 .narrative p{color:var(--text-dim); font-size:15px; margin:0 0 14px;}
 .narrative ul{color:var(--text-dim); font-size:15px; margin:0 0 14px; padding-left:20px;}
 .narrative li{margin-bottom:8px;}
+.contrib-item{margin-bottom:26px;}
+.contrib-item:last-child{margin-bottom:0;}
+.contrib-item h3{font-size:15.5px; font-weight:800; margin:0 0 8px; color:var(--text);}
 .inline-media{margin:20px 0 28px;}
 .inline-media img, .inline-media video{width:100%; border-radius:var(--radius); border:1px solid var(--border); display:block;}
 .inline-media .media-caption{margin-top:8px; margin-bottom:0;}
@@ -168,6 +173,18 @@ section.alt{background:var(--bg-elev); border-top:1px solid var(--border); borde
 .tool-card .t-title{font-size:13.5px; font-weight:800; margin-bottom:4px;}
 .tool-card .t-desc{font-size:13px; color:var(--text-dim); line-height:1.5;}
 @media (max-width: 900px){ .tool-list{grid-template-columns:1fr;} }
+
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:10px; margin:14px 0 20px;}
+.stat-tile{background:var(--bg-elev-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px;}
+.stat-tile .s-label{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-faint); margin-bottom:4px;}
+.stat-tile .s-value{font-size:14px; font-weight:800;}
+.stat-group-label{font-size:12px; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 8px;}
+
+.media-pair{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0 8px;}
+.media-pair figure{margin:0;}
+.media-pair img{width:100%; border-radius:var(--radius); border:1px solid var(--border); display:block;}
+.media-pair figcaption{font-size:12.5px; color:var(--text-faint); margin-top:8px; line-height:1.4;}
+@media (max-width: 900px){ .media-pair{grid-template-columns:1fr;} }
 
 .code-block{
   background:#0b0d12; border:1px solid var(--border); border-radius:var(--radius);
